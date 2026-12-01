@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ICN First-Timer | Incheon Airport Guide for International Visitors</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              DEFAULT: '#0055a5',
+              dark: '#003d7a',
+              light: '#e8f1fa',
+            },
+            accent: {
+              DEFAULT: '#00a896',
+              light: '#e6f6f4',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .null-slot {
+      display: inline-flex;
+      align-items: center;
+      background-color: #fef3c7;
+      color: #92400e;
+      border: 1px dashed #f59e0b;
+      padding: 1px 7px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased flex flex-col min-h-screen">
+
+  <!-- Toast Notification (Replaces alert()) -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-2 opacity-0">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 text-sm font-medium border border-slate-700">
+      <span id="toastIcon">ℹ️</span>
+      <span id="toastMessage">Notification message</span>
+      <button onclick="hideToast()" class="ml-2 text-slate-400 hover:text-white text-xs font-bold">✕</button>
+    </div>
+  </div>
+
+  <!-- 1. Global Top Utility Bar -->
+  <div class="bg-slate-900 text-slate-100 text-xs sm:text-sm py-2 px-4 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <!-- Terminal Switcher -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <span class="text-slate-300 font-medium hidden sm:inline">Your Terminal:</span>
+        <span class="text-slate-300 font-medium sm:hidden">Terminal:</span>
+        <div class="inline-flex rounded-full bg-slate-800 p-0.5 border border-slate-700" role="radiogroup" aria-label="Terminal Selection">
+          <button type="button" id="btn-T1" onclick="setTerminal('T1')" aria-checked="true" role="radio"
+            class="terminal-btn px-3 py-1 rounded-full text-xs font-semibold transition-all bg-accent text-white shadow-sm">
+            T1 (Terminal 1)
+          </button>
+          <button type="button" id="btn-T2" onclick="setTerminal('T2')" aria-checked="false" role="radio"
+            class="terminal-btn px-3 py-1 rounded-full text-xs font-semibold transition-all text-slate-300 hover:text-white">
+            T2 (Terminal 2)
+          </button>
+        </div>
+      </div>
+
+      <!-- Language Selector -->
+      <div class="flex items-center gap-2">
+        <label for="langSelect" class="sr-only">Language Selector</label>
+        <select id="langSelect" onchange="changeLanguage(this.value)"
+          class="bg-slate-800 text-white border border-slate-600 rounded-lg px-2.5 py-1 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-accent cursor-pointer">
+          <option value="English" selected>🌐 English</option>
+          <option value="한국어">🌐 한국어</option>
+          <option value="中文">🌐 中文</option>
+          <option value="日本語">🌐 日本語</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1. Sticky Main Header / GNB -->
+  <header class="bg-white/95 backdrop-blur-sm border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <button onclick="switchView('home')" class="flex items-center gap-2 text-brand font-extrabold text-lg sm:text-xl tracking-tight hover:opacity-90 transition shrink-0">
+        <span class="text-2xl">✈️</span>
+        <span>ICN First-Timer</span>
+      </button>
+
+      <!-- Desktop 7 Situation Navigation Items -->
+      <nav class="hidden lg:flex items-center gap-1" aria-label="Main Situation Navigation">
+        <button data-nav="arrived" onclick="switchView('arrived')" class="nav-item px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-brand-light hover:text-brand transition">
+          I Just Arrived
+        </button>
+        <button data-nav="hungry" onclick="switchView('hungry')" class="nav-item px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-brand-light hover:text-brand transition">
+          I'm Hungry
+        </button>
+        <button data-nav="city" onclick="switchView('city')" class="nav-item px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-brand-light hover:text-brand transition">
+          Getting to the City
+        </button>
+        <button onclick="showToast('Previewing core prototype screens (1, 2, 3). Section 4: I Need a Rest coming soon!', '🛋️')" class="px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+          I Need a Rest
+        </button>
+        <button onclick="showToast('Previewing core prototype screens (1, 2, 3). Section 5: Things to Do coming soon!', '🎭')" class="px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+          Things to Do
+        </button>
+        <button onclick="showToast('Previewing core prototype screens (1, 2, 3). Section 6: Leaving Korea coming soon!', '🛫')" class="px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+          Leaving Korea
+        </button>
+        <button onclick="showToast('Emergency Helpline: +82-1577-2600 (24/7 Multilingual Support)', '🆘')" class="px-3 py-2 rounded-xl text-sm font-semibold text-rose-600 hover:bg-rose-50 transition">
+          Need Help?
+        </button>
+      </nav>
+
+      <!-- Right Action Buttons + Mobile Hamburger -->
+      <div class="flex items-center gap-2">
+        <button onclick="openModal('searchModal')" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-2xs transition">
+          <span>🔍</span>
+          <span>Search</span>
+        </button>
+        <button onclick="openModal('mapModal')" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-2xs transition">
+          <span>🗺️</span>
+          <span>Map</span>
+        </button>
+        <button id="mobileMenuBtn" onclick="toggleMobileMenu()" aria-label="Toggle Menu"
+          class="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Navigation -->
+    <div id="mobileMenu" class="hidden lg:hidden bg-white border-t border-slate-200 px-4 py-3 space-y-1 shadow-inner">
+      <button data-nav="arrived" onclick="switchView('arrived')" class="nav-item w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-brand-light hover:text-brand block">
+        1. I Just Arrived
+      </button>
+      <button data-nav="hungry" onclick="switchView('hungry')" class="nav-item w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-brand-light hover:text-brand block">
+        2. I'm Hungry
+      </button>
+      <button data-nav="city" onclick="switchView('city')" class="nav-item w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-brand-light hover:text-brand block">
+        3. Getting to the City
+      </button>
+      <button onclick="toggleMobileMenu(); showToast('Section 4: I Need a Rest (Free Rest Zones, Lounges, Storage)', '🛋️')" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 block">
+        4. I Need a Rest
+      </button>
+      <button onclick="toggleMobileMenu(); showToast('Section 5: Things to Do (Exhibitions, Observatory, Transit Tours)', '🎭')" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 block">
+        5. Things to Do
+      </button>
+      <button onclick="toggleMobileMenu(); showToast('Section 6: Leaving Korea (Departure Steps, Tax Refund, Gifts)', '🛫')" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 block">
+        6. Leaving Korea
+      </button>
+      <button onclick="toggleMobileMenu(); showToast('Emergency Helpline: +82-1577-2600 (24/7 Multilingual Support)', '🆘')" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-rose-600 hover:bg-rose-50 block">
+        7. Need Help?
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl w-full mx-auto px-4 py-6 sm:py-8 flex-1">
+
+    <!-- ===================================================================
+         VIEW 1: HOME SCREEN
+         =================================================================== -->
+    <section id="view-home" class="view-section space-y-6 sm:space-y-8">
+      <!-- Hero Banner & 6 Situation Cards -->
+      <div class="bg-gradient-to-br from-[#00468c] via-[#0055a5] to-[#0077b6] text-white rounded-2xl p-6 sm:p-10 shadow-md">
+        <div class="max-w-3xl mx-auto text-center mb-8">
+          <span class="inline-block bg-white/15 text-white text-xs font-semibold px-3 py-1 rounded-full mb-3 backdrop-blur-xs">
+            First-Timer Friendly Guide • Active: <span class="terminal-text font-bold underline">T1 (Terminal 1)</span>
+          </span>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-3">
+            Welcome to Incheon Airport! What do you need right now?
+          </h1>
+          <p class="text-blue-100 text-sm sm:text-base">
+            Select your terminal at the top to automatically see tailored floor levels, gates, and nearby facilities.
+          </p>
+        </div>
+
+        <!-- 6 Primary Situation Cards Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <button onclick="switchView('arrived')" class="group bg-white text-slate-800 p-5 rounded-2xl shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all text-left flex flex-col justify-between border border-white/20">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-3xl">🛬</span>
+                <span class="text-xs font-bold text-brand bg-brand-light px-2.5 py-1 rounded-full group-hover:bg-brand group-hover:text-white transition">Start Here →</span>
+              </div>
+              <h2 class="text-lg font-bold text-brand mb-1">1. I Just Arrived</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Immigration · SIM Card · Exchange · Baggage</p>
+            </div>
+          </button>
+
+          <button onclick="switchView('hungry')" class="group bg-white text-slate-800 p-5 rounded-2xl shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all text-left flex flex-col justify-between border border-white/20">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-3xl">🍜</span>
+                <span class="text-xs font-bold text-brand bg-brand-light px-2.5 py-1 rounded-full group-hover:bg-brand group-hover:text-white transition">Explore →</span>
+              </div>
+              <h2 class="text-lg font-bold text-brand mb-1">2. I'm Hungry</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Dining by Terminal · 24/7 Food · Halal &amp; Vegan</p>
+            </div>
+          </button>
+
+          <button onclick="switchView('city')" class="group bg-white text-slate-800 p-5 rounded-2xl shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all text-left flex flex-col justify-between border border-white/20">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-3xl">🚆</span>
+                <span class="text-xs font-bold text-brand bg-brand-light px-2.5 py-1 rounded-full group-hover:bg-brand group-hover:text-white transition">Compare →</span>
+              </div>
+              <h2 class="text-lg font-bold text-brand mb-1">3. Getting to the City</h2>
+              <p class="text-xs sm:text-sm text-slate-500">AREX Train · Limousine Bus · Taxi Comparison</p>
+            </div>
+          </button>
+
+          <button onclick="showToast('4. I Need a Rest: Free Rest Zones, Nap Areas & Luggage Storage', '🛋️')" class="group bg-white text-slate-800 p-5 rounded-2xl shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all text-left flex flex-col justify-between border border-white/20">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-3xl">🛋️</span>
+                <span class="text-xs font-semibold text-slate-400 bg-slate-100 px-2.5 py-1 rounded-full">Preview</span>
+              </div>
+              <h2 class="text-lg font-bold text-brand mb-1">4. I Need a Rest</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Free Rest Zones · Lounges · Luggage Storage</p>
+            </div>
+          </button>
+
+          <button onclick="showToast('5. Things to Do: HiKR Station, Observatory & Free Transit Tours', '🎭')" class="group bg-white text-slate-800 p-5 rounded-2xl shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all text-left flex flex-col justify-between border border-white/20">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-3xl">🎭</span>
+                <span class="text-xs font-semibold text-slate-400 bg-slate-100 px-2.5 py-1 rounded-full">Preview</span>
+              </div>
+              <h2 class="text-lg font-bold text-brand mb-1">5. Things to Do</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Exhibitions · Observatory · Free Transit Tours</p>
+            </div>
+          </button>
+
+          <button onclick="showToast('6. Leaving Korea: Departure Steps, Tax Refund & Last-Minute Gifts', '🛫')" class="group bg-white text-slate-800 p-5 rounded-2xl shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all text-left flex flex-col justify-between border border-white/20">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-3xl">🛫</span>
+                <span class="text-xs font-semibold text-slate-400 bg-slate-100 px-2.5 py-1 rounded-full">Preview</span>
+              </div>
+              <h2 class="text-lg font-bold text-brand mb-1">6. Leaving Korea</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Departure Guide · Tax Refund · Last-Minute Gifts</p>
+            </div>
+          </button>
+        </div>
+
+        <!-- 7. Need Help? Banner -->
+        <div class="mt-6 text-center">
+          <button onclick="showToast('7. Need Help? Call +82-1577-2600 or visit 1F Information Desk', '🆘')"
+            class="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 text-white font-semibold text-xs sm:text-sm px-5 py-3 rounded-xl border border-white/25 transition">
+            <span>🆘</span>
+            <span>Need urgent assistance? → Go to 7. Need Help? (FAQ · Lost &amp; Found · Interpretation)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Most Searched Right Now (Quick Access Chips) -->
+      <div class="bg-white rounded-2xl p-6 shadow-xs border border-slate-200/80">
+        <h2 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+          <span>⚡</span>
+          <span>Most Searched Right Now</span>
+        </h2>
+        <div class="flex flex-wrap gap-2.5">
+          <button onclick="switchView('city')" class="px-4 py-2.5 rounded-full bg-brand-light text-brand hover:bg-brand hover:text-white text-xs sm:text-sm font-semibold transition">
+            🚆 Express Train to Seoul Station
+          </button>
+          <button onclick="switchView('arrived')" class="px-4 py-2.5 rounded-full bg-brand-light text-brand hover:bg-brand hover:text-white text-xs sm:text-sm font-semibold transition">
+            📱 SIM Card &amp; Wi-Fi Pick-up
+          </button>
+          <button onclick="switchView('hungry', true)" class="px-4 py-2.5 rounded-full bg-brand-light text-brand hover:bg-brand hover:text-white text-xs sm:text-sm font-semibold transition">
+            🌙 24-Hour Restaurants
+          </button>
+          <button onclick="switchView('arrived')" class="px-4 py-2.5 rounded-full bg-brand-light text-brand hover:bg-brand hover:text-white text-xs sm:text-sm font-semibold transition">
+            💳 Buy &amp; Top Up Transit Card
+          </button>
+        </div>
+      </div>
+
+      <!-- First Time Here? 3-Step Arrival Guide -->
+      <div class="bg-white rounded-2xl p-6 shadow-xs border border-slate-200/80">
+        <div class="mb-5">
+          <h2 class="text-lg font-bold text-slate-900">First Time Here? Follow This 3-Step Arrival Guide</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">From stepping off the plane to heading into Seoul in 3 simple steps.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
+            <div>
+              <span class="inline-block bg-brand text-white text-[11px] font-bold px-2.5 py-0.5 rounded-md mb-2.5">STEP 1</span>
+              <h3 class="font-bold text-base text-slate-900 mb-1.5">Immigration &amp; Baggage</h3>
+              <p class="text-xs sm:text-sm text-slate-600 mb-4">Clear immigration, collect your checked bags at the carousel, and exit into the 1F Arrival Hall.</p>
+            </div>
+            <button onclick="switchView('arrived')" class="text-brand hover:underline text-xs sm:text-sm font-bold inline-flex items-center gap-1">
+              <span>See Arrival Checklist</span>
+              <span>→</span>
+            </button>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
+            <div>
+              <span class="inline-block bg-brand text-white text-[11px] font-bold px-2.5 py-0.5 rounded-md mb-2.5">STEP 2</span>
+              <h3 class="font-bold text-base text-slate-900 mb-1.5">SIM · Cash · Transit Card</h3>
+              <p class="text-xs sm:text-sm text-slate-600 mb-4">Get mobile data, exchange a small amount of KRW cash, and grab a T-money card on 1F.</p>
+            </div>
+            <button onclick="switchView('arrived')" class="text-brand hover:underline text-xs sm:text-sm font-bold inline-flex items-center gap-1">
+              <span>Open First 1-Hour Checklist</span>
+              <span>→</span>
+            </button>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
+            <div>
+              <span class="inline-block bg-brand text-white text-[11px] font-bold px-2.5 py-0.5 rounded-md mb-2.5">STEP 3</span>
+              <h3 class="font-bold text-base text-slate-900 mb-1.5">Head into the City</h3>
+              <p class="text-xs sm:text-sm text-slate-600 mb-4">Compare AREX trains, airport limousine buses, and taxis based on your destination and luggage.</p>
+            </div>
+            <button onclick="switchView('city')" class="text-brand hover:underline text-xs sm:text-sm font-bold inline-flex items-center gap-1">
+              <span>Compare Transport Options</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Official Digital Services -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/80 flex items-center justify-between gap-4">
+          <div>
+            <h3 class="font-bold text-base text-slate-900">Official Incheon Airport Website</h3>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">Check real-time flight status &amp; departure crowd levels</p>
+          </div>
+          <a href="https://www.airport.kr/ap_en/index.do" target="_blank" rel="noopener noreferrer"
+            class="shrink-0 px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700 transition">
+            Visit Site ↗
+          </a>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/80 flex items-center justify-between gap-4">
+          <div>
+            <h3 class="font-bold text-base text-slate-900">Incheon Airport+ (ICN+) Official App</h3>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">Indoor turn-by-turn navigation &amp; AR wayfinding</p>
+          </div>
+          <button onclick="openModal('mapModal')"
+            class="shrink-0 px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700 transition">
+            View App Info
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         VIEW 2: 1-3. FIRST 1-HOUR CHECKLIST AFTER ARRIVAL
+         =================================================================== -->
+    <section id="view-arrived" class="view-section hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
+        <!-- Left LNB -->
+        <aside class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/80 lg:col-span-1">
+          <div class="text-base font-extrabold text-brand pb-3 mb-3 border-b border-slate-200">
+            1. I Just Arrived
+          </div>
+          <ul class="space-y-1.5 text-sm">
+            <li>
+              <button onclick="showToast('1-1. Arrival Process at a Glance', '📋')" class="w-full text-left px-3 py-2 rounded-xl text-slate-600 hover:bg-slate-50 transition">
+                1-1. Arrival Process at a Glance
+              </button>
+            </li>
+            <li>
+              <button onclick="showToast('1-2. Baggage Claim Guide', '🧳')" class="w-full text-left px-3 py-2 rounded-xl text-slate-600 hover:bg-slate-50 transition">
+                1-2. Baggage Claim Guide
+              </button>
+            </li>
+            <li>
+              <div class="px-3 py-2 rounded-xl bg-brand-light text-brand font-bold">
+                1-3. First 1-Hour Checklist
+              </div>
+            </li>
+            <li>
+              <button onclick="showToast('1-4. Tourist Information Centers', 'ℹ️')" class="w-full text-left px-3 py-2 rounded-xl text-slate-600 hover:bg-slate-50 transition">
+                1-4. Tourist Information Centers
+              </button>
+            </li>
+          </ul>
+        </aside>
+
+        <!-- Right Main Content -->
+        <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-xs border border-slate-200/80 lg:col-span-3">
+          <div class="border-b border-slate-200 pb-5 mb-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">First 1-Hour Checklist After Arrival</h2>
+              <span class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-700">
+                Location: 1F Arrival Hall
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500">
+              Selected Terminal: <strong class="terminal-text text-brand">T1 (Terminal 1)</strong> — Check off each item as you complete it.
+            </p>
+
+            <!-- Interactive Progress Bar -->
+            <div class="mt-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <div class="flex items-center justify-between text-xs sm:text-sm font-bold mb-2">
+                <span class="text-slate-700">Completion Progress</span>
+                <span class="text-accent"><span id="checkCount">0</span> / 3 Completed</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                <div id="progressBar" class="h-full bg-accent rounded-full transition-all duration-300" style="width: 0%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Checklist Cards -->
+          <div class="space-y-4">
+            <!-- Item 1 -->
+            <div id="checkCard-1" class="border border-slate-200 rounded-2xl p-5 flex items-start gap-4 transition-colors">
+              <input id="chk-1" type="checkbox" onchange="updateChecklist()" class="w-5 h-5 mt-1 rounded accent-accent cursor-pointer shrink-0" />
+              <div class="flex-1">
+                <label for="chk-1" class="font-bold text-base text-slate-900 cursor-pointer block mb-2">
+                  1. Pick Up SIM Card / eSIM / Pocket Wi-Fi
+                </label>
+                <ul class="list-disc pl-5 text-xs sm:text-sm text-slate-600 space-y-1.5 mb-3">
+                  <li><strong>What to bring:</strong> Passport, reservation voucher (barcode/QR code)</li>
+                  <li>
+                    <strong><span class="terminal-text">T1 (Terminal 1)</span> Exact Location &amp; Hours:</strong>
+                    <span class="null-slot">{{A}}</span>
+                  </li>
+                </ul>
+                <button onclick="openModal('mapModal')" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 transition">
+                  <span>🗺️</span>
+                  <span>View Telecom Booths on Map</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Item 2 -->
+            <div id="checkCard-2" class="border border-slate-200 rounded-2xl p-5 flex items-start gap-4 transition-colors">
+              <input id="chk-2" type="checkbox" onchange="updateChecklist()" class="w-5 h-5 mt-1 rounded accent-accent cursor-pointer shrink-0" />
+              <div class="flex-1">
+                <label for="chk-2" class="font-bold text-base text-slate-900 cursor-pointer block mb-2">
+                  2. Exchange a Small Amount of Cash (KRW)
+                </label>
+                <ul class="list-disc pl-5 text-xs sm:text-sm text-slate-600 space-y-1.5 mb-3">
+                  <li><strong>Recommended:</strong> 30,000–50,000 KRW (Credit cards work almost everywhere, but transit card top-ups require cash)</li>
+                  <li>
+                    <strong><span class="terminal-text">T1 (Terminal 1)</span> Currency Exchange &amp; Global ATM Locations:</strong>
+                    <span class="null-slot">{{B}}</span>
+                  </li>
+                </ul>
+                <button onclick="openModal('mapModal')" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 transition">
+                  <span>🗺️</span>
+                  <span>Find Nearest ATM / Exchange</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Item 3 -->
+            <div id="checkCard-3" class="border border-slate-200 rounded-2xl p-5 flex items-start gap-4 transition-colors">
+              <input id="chk-3" type="checkbox" onchange="updateChecklist()" class="w-5 h-5 mt-1 rounded accent-accent cursor-pointer shrink-0" />
+              <div class="flex-1">
+                <label for="chk-3" class="font-bold text-base text-slate-900 cursor-pointer block mb-2">
+                  3. Buy &amp; Top Up a Transit Card (T-money / Climate Card)
+                </label>
+                <ul class="list-disc pl-5 text-xs sm:text-sm text-slate-600 space-y-1.5">
+                  <li><strong>Where to buy:</strong> Convenience stores in 1F Arrival Hall (CU, GS25, 7-Eleven)</li>
+                  <li>
+                    <strong>How to buy &amp; reload details:</strong>
+                    <span class="null-slot">{{C}}</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Next Step CTA -->
+          <div class="mt-6 bg-brand-light border border-blue-200 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h3 class="font-bold text-base text-slate-900">All set with the essentials?</h3>
+              <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Compare transport options and head straight to your hotel in the city.</p>
+            </div>
+            <button onclick="switchView('city')" class="px-5 py-3 rounded-xl bg-brand hover:bg-brand-dark text-white text-xs sm:text-sm font-bold shadow-xs transition">
+              3-1. Compare Transport Options →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         VIEW 3: 2-1. RESTAURANTS BY TERMINAL
+         =================================================================== -->
+    <section id="view-hungry" class="view-section hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
+        <!-- Left LNB -->
+        <aside class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/80 lg:col-span-1">
+          <div class="text-base font-extrabold text-brand pb-3 mb-3 border-b border-slate-200">
+            2. I'm Hungry
+          </div>
+          <ul class="space-y-1.5 text-sm">
+            <li>
+              <div class="px-3 py-2 rounded-xl bg-brand-light text-brand font-bold">
+                2-1. Restaurants by Terminal
+              </div>
+            </li>
+            <li>
+              <button onclick="filterBy24hShortcut()" class="w-full text-left px-3 py-2 rounded-xl text-slate-600 hover:bg-slate-50 transition">
+                2-2. Open 24/7 &amp; Late Night
+              </button>
+            </li>
+            <li>
+              <button onclick="showToast('2-3. First-Timer Korean Food Recommendations', '🍲')" class="w-full text-left px-3 py-2 rounded-xl text-slate-600 hover:bg-slate-50 transition">
+                2-3. First-Timer Korean Food
+              </button>
+            </li>
+            <li>
+              <button onclick="showToast('2-4. Halal, Vegan & Vegetarian Options', '🥗')" class="w-full text-left px-3 py-2 rounded-xl text-slate-600 hover:bg-slate-50 transition">
+                2-4. Halal, Vegan &amp; Vegetarian
+              </button>
+            </li>
+          </ul>
+        </aside>
+
+        <!-- Right Main Content -->
+        <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-xs border border-slate-200/80 lg:col-span-3">
+          <div class="border-b border-slate-200 pb-5 mb-6">
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mb-1">Restaurants by Terminal</h2>
+            <p class="text-xs sm:text-sm text-slate-500">
+              Showing dining options in <strong class="terminal-text text-brand">T1 (Terminal 1)</strong>. Switch terminal at the top to update results.
+            </p>
+          </div>
+
+          <!-- Filter Bar -->
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 mb-6 space-y-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-bold text-slate-700 w-16">Zone:</span>
+              <button data-zone="ALL" onclick="setZoneFilter('ALL')" class="zone-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-brand text-white transition">
+                All
+              </button>
+              <button data-zone="Public Area" onclick="setZoneFilter('Public Area')" class="zone-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition">
+                Public Area (Before Security)
+              </button>
+              <button data-zone="Duty-Free Area" onclick="setZoneFilter('Duty-Free Area')" class="zone-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition">
+                Duty-Free Area (After Security)
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-200/70">
+              <span class="text-xs font-bold text-slate-700 w-16">Options:</span>
+              <label class="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-slate-700 cursor-pointer select-none">
+                <input type="checkbox" id="only24hCheckbox" onchange="renderRestaurants()" class="w-4 h-4 rounded accent-brand cursor-pointer" />
+                <span>Open 24 Hours Only 🌙</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Restaurant Cards Grid -->
+          <div id="restaurantGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Dynamically populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         VIEW 4: 3-1. AIRPORT TO CITY TRANSPORT COMPARISON
+         =================================================================== -->
+    <section id="view-city" class="view-section hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
+        <!-- Left LNB -->
+        <aside class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/80 lg:col-span-1">
+          <div class="text-base font-extrabold text-brand pb-3 mb-3 border-b border-slate-200">
+            3. Getting to the City
+          </div>
+          <ul class="space-y-1.5 text-sm">
+            <li>
+              <div class="px-3 py-2 rounded-xl bg-brand-light text-brand font-bold">
+                3-1. Compare Transport Options
+              </div>
+            </li>
+            <li>
+              <button onclick="showToast('3-2. Routes by Destination (Myeongdong, Hongdae, Gangnam)', '📍')" class="w-full text-left px-3 py-2 rounded-xl text-slate-600 hover:bg-slate-50 transition">
+                3-2. Routes by Destination
+              </button>
+            </li>
+            <li>
+              <button onclick="showToast('3-3. How to Buy & Top Up a Transit Card', '💳')" class="w-full text-left px-3 py-2 rounded-xl text-slate-600 hover:bg-slate-50 transition">
+                3-3. How to Buy a Transit Card
+              </button>
+            </li>
+            <li>
+              <button onclick="openModal('mapModal')" class="w-full text-left px-3 py-2 rounded-xl text-slate-600 hover:bg-slate-50 transition">
+                3-4. Finding Boarding Gates
+              </button>
+            </li>
+          </ul>
+        </aside>
+
+        <!-- Right Main Content -->
+        <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-xs border border-slate-200/80 lg:col-span-3">
+          <div class="border-b border-slate-200 pb-5 mb-6">
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mb-1">Airport to City Transport Comparison</h2>
+            <p class="text-xs sm:text-sm text-slate-500">
+              From <strong class="terminal-text text-brand">T1 (Terminal 1)</strong> to Central Seoul (Seoul Station · Myeongdong · Hongdae)
+            </p>
+          </div>
+
+          <!-- Booking Tip Alert Box -->
+          <div class="bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl p-4 mb-6 flex items-start gap-3 text-xs sm:text-sm">
+            <span class="text-lg shrink-0">💡</span>
+            <div>
+              <strong>Booking Tip:</strong> Immigration and baggage claim take an average of <strong>1 to 2 hours</strong> after landing. Make sure to leave enough buffer time when booking train or bus tickets!
+            </div>
+          </div>
+
+          <!-- Responsive Comparison Table -->
+          <div class="overflow-x-auto rounded-2xl border border-slate-200 mb-6">
+            <table class="w-full text-left border-collapse min-w-[680px] text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-100 text-slate-800 border-b border-slate-200">
+                  <th class="p-3.5 font-bold w-36">Feature</th>
+                  <th class="p-3.5 font-bold text-brand">AREX Express Train</th>
+                  <th class="p-3.5 font-bold">AREX All-Stop Train</th>
+                  <th class="p-3.5 font-bold">Airport Limousine Bus</th>
+                  <th class="p-3.5 font-bold">Regular / Int'l Taxi</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr>
+                  <td class="p-3.5 font-bold bg-slate-50/60">Travel Time</td>
+                  <td id="arexExpressTime" class="p-3.5 font-semibold text-brand">~43 min (from T1)</td>
+                  <td id="arexAllStopTime" class="p-3.5">~59 min (from T1)</td>
+                  <td class="p-3.5">~60–80 min</td>
+                  <td class="p-3.5">~50–70 min</td>
+                </tr>
+                <tr>
+                  <td class="p-3.5 font-bold bg-slate-50/60">Adult Fare</td>
+                  <td class="p-3.5"><span class="null-slot">{{K}}</span></td>
+                  <td class="p-3.5"><span class="null-slot">{{L}}</span></td>
+                  <td class="p-3.5"><span class="null-slot">{{M}}</span></td>
+                  <td class="p-3.5"><span class="null-slot">{{N}}</span></td>
+                </tr>
+                <tr>
+                  <td class="p-3.5 font-bold bg-slate-50/60">Transit Card</td>
+                  <td class="p-3.5">No (Reserved seat ticket required)</td>
+                  <td class="p-3.5">Yes (T-money accepted)</td>
+                  <td class="p-3.5">Yes (T-money or ticket booth)</td>
+                  <td class="p-3.5">Yes (Credit card / Cash)</td>
+                </tr>
+                <tr>
+                  <td class="p-3.5 font-bold bg-slate-50/60">Large Luggage</td>
+                  <td class="p-3.5">Yes (Dedicated luggage racks)</td>
+                  <td class="p-3.5">Limited (Overhead rack / lap)</td>
+                  <td class="p-3.5">Yes (Under-bus luggage hold)</td>
+                  <td class="p-3.5">Yes (Trunk space)</td>
+                </tr>
+                <tr>
+                  <td class="p-3.5 font-bold bg-slate-50/60">Last Departure</td>
+                  <td class="p-3.5"><span class="null-slot">{{O}}</span></td>
+                  <td class="p-3.5"><span class="null-slot">{{P}}</span></td>
+                  <td class="p-3.5">Varies by route (Night buses available)</td>
+                  <td class="p-3.5">24/7 (Late-night surcharge applies)</td>
+                </tr>
+                <tr>
+                  <td class="p-3.5 font-bold bg-slate-50/60">Best For</td>
+                  <td class="p-3.5">Non-stop to Seoul Station, fastest option</td>
+                  <td class="p-3.5">Direct to Hongik Univ., budget travelers</td>
+                  <td class="p-3.5">Direct drop-off near hotels, heavy luggage</td>
+                  <td class="p-3.5">Groups of 3–4, late-night arrivals</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Bottom Action Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="border border-slate-200 rounded-2xl p-5 flex items-center justify-between gap-4 bg-slate-50/50">
+              <div>
+                <h4 class="font-bold text-sm sm:text-base text-slate-900">Find Route by Destination</h4>
+                <p class="text-xs text-slate-500 mt-1">Myeongdong, Hongdae, Gangnam, Incheon &amp; more</p>
+              </div>
+              <button onclick="showToast('3-2. Routes by Destination guide selected', '📍')" class="shrink-0 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
+                See Routes →
+              </button>
+            </div>
+
+            <div class="border border-slate-200 rounded-2xl p-5 flex items-center justify-between gap-4 bg-slate-50/50">
+              <div>
+                <h4 class="font-bold text-sm sm:text-base text-slate-900">Locate Boarding Platforms</h4>
+                <p class="text-xs text-slate-500 mt-1"><span class="terminal-text font-semibold">T1 (Terminal 1)</span> Ticket booths &amp; platform floors</p>
+              </div>
+              <button onclick="openModal('mapModal')" class="shrink-0 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
+                Platform Map →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 3. Global Footer -->
+  <footer class="bg-slate-900 text-slate-300 py-7 px-4 text-xs sm:text-sm border-t border-slate-800 mt-auto">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center gap-2">
+        <strong class="text-white">ICN First-Timer Guide</strong>
+        <span class="text-slate-600">|</span>
+        <span>Airport Emergency Helpline: <strong class="text-white">+82-1577-2600</strong></span>
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <a href="https://www.airport.kr/ap_en/index.do" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">
+          Official Airport Website ↗
+        </a>
+        <button onclick="showToast('Thank you! Feedback survey modal (7-5) triggered.', '💬')" class="text-sky-400 hover:text-sky-300 font-semibold transition">
+          Leave Feedback ("Was this helpful?")
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================
+       MODAL 1: SEARCH MODAL
+       =================================================================== -->
+  <div id="searchModal" onclick="closeModalOnBackdrop(event, 'searchModal')" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-extrabold text-slate-900">🔍 Quick Facility &amp; Keyword Search</h3>
+        <button onclick="closeModal('searchModal')" class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 font-bold">✕</button>
+      </div>
+      <input id="searchInput" type="text" onkeyup="handleSearch(this.value)" placeholder='Try "toilet", "ATM", "SIM", "bus"...'
+        class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand mb-3" />
+      <div id="searchResult" class="bg-slate-50 rounded-xl p-4 border border-slate-200 text-xs sm:text-sm text-slate-600">
+        Popular keywords: <strong class="text-slate-800">SIM</strong>, <strong class="text-slate-800">T-money</strong>, <strong class="text-slate-800">24h Food</strong>, <strong class="text-slate-800">AREX</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL 2: TERMINAL FLOOR MAP MODAL
+       =================================================================== -->
+  <div id="mapModal" onclick="closeModalOnBackdrop(event, 'mapModal')" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-extrabold text-slate-900">🗺️ Terminal Floor Map (<span class="terminal-text text-brand">T1 (Terminal 1)</span>)</h3>
+        <button onclick="closeModal('mapModal')" class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 font-bold">✕</button>
+      </div>
+      <div class="bg-slate-100 border border-dashed border-slate-300 rounded-2xl p-8 text-center mb-4">
+        <div class="text-3xl mb-2">🧭</div>
+        <p class="text-xs sm:text-sm text-slate-600 font-medium mb-2">Indoor Map Embed or Floor Guide Image Area</p>
+        <span class="null-slot">{{MAP_EMBED_URL}}</span>
+      </div>
+      <a href="https://www.airport.kr/geomap/ap_en/view.do" target="_blank" rel="noopener noreferrer"
+        class="block w-full text-center py-3 px-4 rounded-xl bg-brand hover:bg-brand-dark text-white text-xs sm:text-sm font-bold transition shadow-xs">
+        Open Official Incheon Airport Map in New Tab ↗
+      </a>
+    </div>
+  </div>
+
+  <script>
+    // Application State
+    let currentTerminal = 'T1';
+    let currentZoneFilter = 'ALL';
+    let toastTimeout = null;
+
+    // Restaurant Dataset with Null Placeholders
+    const restaurants = [
+      {
+        terminal: 'T1',
+        zone: 'Public Area',
+        floor: '4F',
+        category: 'Korean',
+        name: '{{D}}',
+        hours: '{{E}}',
+        menu: '{{F}}',
+        is24h: false
+      },
+      {
+        terminal: 'T1',
+        zone: 'Public Area',
+        floor: '1F',
+        category: 'Fast Food',
+        name: '{{G}}',
+        hours: 'Open 24 Hours 🌙',
+        menu: '{{H}}',
+        is24h: true
+      },
+      {
+        terminal: 'T2',
+        zone: 'Public Area',
+        floor: 'B1',
+        category: 'Korean',
+        name: '{{I}}',
+        hours: 'Open 24 Hours 🌙',
+        menu: '{{J}}',
+        is24h: true
+      },
+      {
+        terminal: 'T2',
+        zone: 'Duty-Free Area',
+        floor: '3F',
+        category: 'Cafe / Bakery',
+        name: '{{Q}}',
+        hours: '{{R}}',
+        menu: '{{S}}',
+        is24h: false
+      }
+    ];
+
+    // Toast Notification Helper (Replaces browser alert)
+    function showToast(message, icon = 'ℹ️') {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastMessage').textContent = message;
+      document.getElementById('toastIcon').textContent = icon;
+
+      banner.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        banner.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        hideToast();
+      }, 3500);
+    }
+
+    function hideToast() {
+      const banner = document.getElementById('toastBanner');
+      banner.classList.add('translate-y-2', 'opacity-0');
+      setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 300);
+    }
+
+    // View Switcher
+    function switchView(viewName, filter24h = false) {
+      document.querySelectorAll('.view-section').forEach(sec => {
+        sec.classList.add('hidden');
+      });
+      const target = document.getElementById('view-' + viewName);
+      if (target) target.classList.remove('hidden');
+
+      // Highlight active navigation items
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const isActive = btn.dataset.nav === viewName;
+        if (isActive) {
+          btn.classList.add('bg-brand-light', 'text-brand');
+          btn.classList.remove('text-slate-700');
+        } else {
+          btn.classList.remove('bg-brand-light', 'text-brand');
+          btn.classList.add('text-slate-700');
+        }
+      });
+
+      if (viewName === 'hungry') {
+        const chk = document.getElementById('only24hCheckbox');
+        if (chk) chk.checked = Boolean(filter24h);
+        renderRestaurants();
+      }
+
+      document.getElementById('mobileMenu').classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Mobile Menu Toggle
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobileMenu');
+      menu.classList.toggle('hidden');
+    }
+
+    // Terminal Switcher (T1 / T2)
+    function setTerminal(terminal) {
+      currentTerminal = terminal;
+      const btnT1 = document.getElementById('btn-T1');
+      const btnT2 = document.getElementById('btn-T2');
+
+      if (terminal === 'T1') {
+        btnT1.className = 'terminal-btn px-3 py-1 rounded-full text-xs font-semibold transition-all bg-accent text-white shadow-sm';
+        btnT1.setAttribute('aria-checked', 'true');
+        btnT2.className = 'terminal-btn px-3 py-1 rounded-full text-xs font-semibold transition-all text-slate-300 hover:text-white';
+        btnT2.setAttribute('aria-checked', 'false');
+      } else {
+        btnT2.className = 'terminal-btn px-3 py-1 rounded-full text-xs font-semibold transition-all bg-accent text-white shadow-sm';
+        btnT2.setAttribute('aria-checked', 'true');
+        btnT1.className = 'terminal-btn px-3 py-1 rounded-full text-xs font-semibold transition-all text-slate-300 hover:text-white';
+        btnT1.setAttribute('aria-checked', 'false');
+      }
+
+      const fullLabel = terminal === 'T1' ? 'T1 (Terminal 1)' : 'T2 (Terminal 2)';
+      document.querySelectorAll('.terminal-text').forEach(el => {
+        el.textContent = fullLabel;
+      });
+
+      // Update AREX Travel Times
+      document.getElementById('arexExpressTime').textContent = terminal === 'T1' ? '~43 min (from T1)' : '~51 min (from T2)';
+      document.getElementById('arexAllStopTime').textContent = terminal === 'T1' ? '~59 min (from T1)' : '~66 min (from T2)';
+
+      renderRestaurants();
+      showToast(`Switched active terminal to ${fullLabel}`, '🛫');
+    }
+
+    // Language Dropdown Handler
+    function changeLanguage(lang) {
+      showToast(`Language preference set to ${lang} (English draft active)`, '🌐');
+    }
+
+    // Checklist Progress Logic
+    function updateChecklist() {
+      const total = 3;
+      let checked = 0;
+
+      for (let i = 1; i <= total; i++) {
+        const chk = document.getElementById(`chk-${i}`);
+        const card = document.getElementById(`checkCard-${i}`);
+        if (chk && card) {
+          if (chk.checked) {
+            checked++;
+            card.classList.add('bg-emerald-50/70', 'border-emerald-300');
+            card.classList.remove('border-slate-200');
+          } else {
+            card.classList.remove('bg-emerald-50/70', 'border-emerald-300');
+            card.classList.add('border-slate-200');
+          }
+        }
+      }
+
+      document.getElementById('checkCount').textContent = checked;
+      document.getElementById('progressBar').style.width = `${(checked / total) * 100}%`;
+    }
+
+    // Restaurant Zone & 24h Filtering
+    function setZoneFilter(zone) {
+      currentZoneFilter = zone;
+      document.querySelectorAll('.zone-pill').forEach(pill => {
+        if (pill.dataset.zone === zone) {
+          pill.className = 'zone-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-brand text-white transition';
+        } else {
+          pill.className = 'zone-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition';
+        }
+      });
+      renderRestaurants();
+    }
+
+    function filterBy24hShortcut() {
+      setZoneFilter('ALL');
+      document.getElementById('only24hCheckbox').checked = true;
+      renderRestaurants();
+      showToast('Filtered for 24-hour dining options', '🌙');
+    }
+
+    function renderRestaurants() {
+      const grid = document.getElementById('restaurantGrid');
+      if (!grid) return;
+
+      const only24h = document.getElementById('only24hCheckbox')?.checked || false;
+
+      const filtered = restaurants.filter(item => {
+        if (item.terminal !== currentTerminal) return false;
+        if (currentZoneFilter !== 'ALL' && item.zone !== currentZoneFilter) return false;
+        if (only24h && !item.is24h) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-slate-50 border border-slate-200 rounded-2xl p-8 text-center">
+            <p class="text-sm font-semibold text-slate-700 mb-1">No restaurants match your filter criteria in ${currentTerminal}.</p>
+            <p class="text-xs text-slate-500">Try selecting "All" zones or unchecking "Open 24 Hours Only".</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => `
+        <div class="border border-slate-200 rounded-2xl overflow-hidden flex flex-col bg-white shadow-2xs hover:shadow-md transition">
+          <div class="h-32 bg-slate-100 border-b border-slate-200 flex flex-col items-center justify-center text-xs text-slate-500 gap-1">
+            <span>🍽️ Restaurant Photo</span>
+            <span class="null-slot">{{IMG}}</span>
+          </div>
+          <div class="p-5 flex-1 flex flex-col">
+            <div class="flex flex-wrap gap-1.5 mb-2.5">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-brand text-white">${item.terminal}</span>
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-brand-light text-brand">${item.zone}</span>
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-700">${item.floor}</span>
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-accent-light text-accent">${item.category}</span>
+            </div>
+            <h4 class="font-bold text-base text-slate-900 mb-2">
+              <span class="null-slot">${item.name}</span>
+            </h4>
+            <div class="text-xs text-slate-600 space-y-1 mb-4">
+              <div>• <strong>Hours:</strong> <span class="null-slot">${item.hours}</span></div>
+              <div>• <strong>Signature Dish:</strong> <span class="null-slot">${item.menu}</span></div>
+            </div>
+            <div class="mt-auto pt-3 border-t border-slate-100 flex items-center gap-2">
+              <button onclick="openModal('mapModal')" class="flex-1 py-2 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
+                🗺️ Location
+              </button>
+              <button onclick="showToast('Restaurant detail modal (Menu, Allergens & Directions)', '📖')" class="flex-1 py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-800 transition">
+                Details ›
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Modal Controls
+    function openModal(id) {
+      const modal = document.getElementById(id);
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        if (id === 'searchModal') {
+          setTimeout(() => document.getElementById('searchInput')?.focus(), 50);
+        }
+      }
+    }
+
+    function closeModal(id) {
+      const modal = document.getElementById(id);
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function closeModalOnBackdrop(event, id) {
+      if (event.target.id === id) {
+        closeModal(id);
+      }
+    }
+
+    // Search Simulation
+    function handleSearch(keyword) {
+      const res = document.getElementById('searchResult');
+      const trimmed = keyword.trim();
+      if (!trimmed) {
+        res.innerHTML = 'Popular keywords: <strong class="text-slate-800">SIM</strong>, <strong class="text-slate-800">T-money</strong>, <strong class="text-slate-800">24h Food</strong>, <strong class="text-slate-800">AREX</strong>';
+        return;
+      }
+      const safeKeyword = trimmed.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      res.innerHTML = `
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <span>Search results in <strong>${currentTerminal}</strong> for "<strong>${safeKeyword}</strong>":</span>
+          <span class="null-slot">{{SEARCH_DATA}}</span>
+        </div>
+      `;
+    }
+
+    // Initialize on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderRestaurants();
+    });
+  </script>
+</body>
+</html>

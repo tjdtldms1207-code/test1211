@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ICN First-Timer | Incheon Airport Guide for International Visitors</title>
+  <style>
+    :root {
+      --primary: #0055a5;
+      --primary-light: #e8f1fa;
+      --accent: #00a896;
+      --bg: #f5f7fa;
+      --surface: #ffffff;
+      --text-main: #1e293b;
+      --text-sub: #64748b;
+      --border: #e2e8f0;
+      --radius: 12px;
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+    button { cursor: pointer; font-family: inherit; border: none; background: none; }
+    a { text-decoration: none; color: inherit; }
+
+    /* Top Utility Bar */
+    .utility-bar {
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 13px;
+      padding: 8px 20px;
+    }
+    .utility-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .terminal-switch { display: flex; align-items: center; gap: 10px; }
+    .terminal-btn {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #334155;
+      color: #cbd5e1;
+      transition: 0.2s;
+    }
+    .terminal-btn.active { background: var(--accent); color: #ffffff; }
+    .lang-select {
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid #475569;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+
+    /* Main GNB */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .gnb-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .logo {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .nav-menu {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .nav-item {
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      transition: 0.2s;
+    }
+    .nav-item:hover, .nav-item.active {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+    .gnb-actions { display: flex; gap: 8px; align-items: center; }
+    .icon-btn {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .icon-btn:hover { background: var(--bg); }
+    .mobile-menu-btn { display: none; font-size: 20px; padding: 6px; }
+
+    /* Container & Views */
+    main { max-width: 1280px; margin: 0 auto; padding: 28px 20px 60px; }
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    /* Null Placeholder Style */
+    .null-slot {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px dashed #f59e0b;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-family: monospace;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Home Screen */
+    .hero {
+      background: linear-gradient(135deg, #00468c, #0077b6);
+      color: #fff;
+      padding: 40px 28px;
+      border-radius: var(--radius);
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .hero h1 { font-size: 28px; margin-bottom: 8px; }
+    .hero p { font-size: 15px; opacity: 0.9; margin-bottom: 24px; }
+
+    .situation-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      text-align: left;
+    }
+    .situation-card {
+      background: var(--surface);
+      color: var(--text-main);
+      padding: 20px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      transition: transform 0.2s;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .situation-card:hover { transform: translateY(-3px); }
+    .situation-card .emoji { font-size: 26px; }
+    .situation-card .title { font-size: 17px; font-weight: 700; color: var(--primary); }
+    .situation-card .desc { font-size: 13px; color: var(--text-sub); }
+
+    .help-banner {
+      margin-top: 18px;
+      background: rgba(255, 255, 255, 0.15);
+      padding: 12px 18px;
+      border-radius: 8px;
+      display: inline-block;
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .section-box {
+      background: var(--surface);
+      padding: 24px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+    .section-title { font-size: 18px; font-weight: 700; margin-bottom: 16px; }
+
+    .quick-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+    .chip-btn {
+      padding: 10px 16px;
+      background: var(--primary-light);
+      color: var(--primary);
+      border-radius: 24px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .chip-btn:hover { background: var(--primary); color: #fff; }
+
+    .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .step-card {
+      border: 1px solid var(--border);
+      padding: 18px;
+      border-radius: 10px;
+      background: #fafbfc;
+    }
+    .step-badge {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+    .step-card h3 { font-size: 16px; margin-bottom: 6px; }
+    .step-card p { font-size: 13px; color: var(--text-sub); margin-bottom: 12px; }
+    .text-link { font-size: 13px; font-weight: 700; color: var(--primary); }
+
+    .official-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .official-card {
+      border: 1px solid var(--border);
+      padding: 20px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Sub-page Layout (LNB + Content) */
+    .sub-layout {
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .lnb {
+      background: var(--surface);
+      padding: 18px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .lnb-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--primary);
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .lnb-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .lnb-item {
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      color: var(--text-sub);
+    }
+    .lnb-item.active {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .content-area {
+      background: var(--surface);
+      padding: 28px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .page-header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+    }
+    .page-header h2 { font-size: 22px; margin-bottom: 6px; }
+    .page-meta { font-size: 13px; color: var(--text-sub); }
+
+    /* Checklist Screen */
+    .progress-wrap { margin-top: 12px; }
+    .progress-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.3s;
+    }
+    .check-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 14px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .check-card.done { background: #f0fdf4; border-color: #86efac; }
+    .check-card input[type="checkbox"] { width: 20px; height: 20px; margin-top: 3px; cursor: pointer; }
+    .check-body h4 { font-size: 16px; margin-bottom: 6px; }
+    .check-body ul { padding-left: 18px; font-size: 14px; color: var(--text-sub); margin-bottom: 10px; }
+    .cta-box {
+      margin-top: 24px;
+      padding: 20px;
+      background: var(--primary-light);
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .primary-btn {
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    /* Filter & Restaurant Card Grid */
+    .filter-bar {
+      background: var(--bg);
+      padding: 16px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .filter-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; }
+    .filter-label { font-weight: 700; width: 65px; }
+    .filter-pill {
+      padding: 5px 12px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .filter-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .card-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .store-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .store-thumb {
+      height: 130px;
+      background: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+    .store-body { padding: 16px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+    .badges { display: flex; gap: 6px; flex-wrap: wrap; }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+    .store-body h4 { font-size: 16px; }
+    .store-info { font-size: 13px; color: var(--text-sub); }
+    .store-actions { margin-top: auto; padding-top: 10px; display: flex; gap: 8px; }
+
+    /* Comparison Table Screen */
+    .tip-banner {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      padding: 14px 18px;
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+    .table-wrap { overflow-x: auto; margin-bottom: 24px; }
+    table { width: 100%; border-collapse: collapse; min-width: 640px; font-size: 14px; }
+    th, td { border: 1px solid var(--border); padding: 12px; text-align: left; }
+    th { background: var(--bg); font-weight: 700; }
+
+    /* Footer */
+    footer {
+      background: #1e293b;
+      color: #cbd5e1;
+      padding: 28px 20px;
+      font-size: 13px;
+    }
+    .footer-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--surface);
+      width: 100%;
+      max-width: 520px;
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .search-input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 15px;
+      margin-bottom: 12px;
+    }
+
+    /* Responsive Media Queries */
+    @media (max-width: 1024px) {
+      .situation-grid, .steps-grid { grid-template-columns: repeat(2, 1fr); }
+      .sub-layout { grid-template-columns: 1fr; }
+      .nav-menu {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        padding-top: 12px;
+        border-top: 1px solid var(--border);
+      }
+      .nav-menu.open { display: flex; }
+      .gnb-inner { flex-wrap: wrap; }
+      .mobile-menu-btn { display: block; }
+    }
+    @media (max-width: 600px) {
+      .situation-grid, .steps-grid, .card-grid, .official-grid { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 0. Top Utility Bar -->
+  <div class="utility-bar">
+    <div class="utility-inner">
+      <div class="terminal-switch">
+        <span>Your Terminal:</span>
+        <button class="terminal-btn active" data-terminal="T1" onclick="setTerminal('T1')">T1 (Terminal 1)</button>
+        <button class="terminal-btn" data-terminal="T2" onclick="setTerminal('T2')">T2 (Terminal 2)</button>
+      </div>
+      <div>
+        <select class="lang-select" aria-label="Language Selector" onchange="alert('Language changed to: ' + this.value)">
+          <option value="en" selected>🌐 English</option>
+          <option value="ko">🌐 한국어</option>
+          <option value="zh">🌐 中文</option>
+          <option value="ja">🌐 日本語</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- 0. Main GNB -->
+  <header>
+    <div class="gnb-inner">
+      <button class="logo" onclick="switchView('home')">✈️ ICN First-Timer</button>
+      <button class="mobile-menu-btn" onclick="toggleMobileMenu()">☰</button>
+
+      <nav class="nav-menu" id="navMenu">
+        <button class="nav-item" data-view="arrived" onclick="switchView('arrived')">I Just Arrived</button>
+        <button class="nav-item" data-view="hungry" onclick="switchView('hungry')">I'm Hungry</button>
+        <button class="nav-item" data-view="city" onclick="switchView('city')">Getting to the City</button>
+        <button class="nav-item" onclick="alert('Navigating to: I Need a Rest')">I Need a Rest</button>
+        <button class="nav-item" onclick="alert('Navigating to: Things to Do')">Things to Do</button>
+        <button class="nav-item" onclick="alert('Navigating to: Leaving Korea')">Leaving Korea</button>
+        <button class="nav-item" onclick="alert('Navigating to: Need Help?')">Need Help?</button>
+      </nav>
+
+      <div class="gnb-actions">
+        <button class="icon-btn" onclick="openModal('searchModal')">🔍 Search</button>
+        <button class="icon-btn" onclick="openModal('mapModal')">🗺️ Map</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- =========================================================
+         VIEW 1: Home
+         ========================================================= -->
+    <section id="view-home" class="view-section active">
+      <div class="hero">
+        <h1>Welcome to Incheon Airport! What do you need right now?</h1>
+        <p>Select your terminal (<strong class="current-terminal-label">T1</strong>) at the top to see tailored floor &amp; location info.</p>
+
+        <div class="situation-grid">
+          <button class="situation-card" onclick="switchView('arrived')">
+            <span class="emoji">🛬</span>
+            <span class="title">1. I Just Arrived</span>
+            <span class="desc">Immigration · SIM Card · Exchange · Baggage</span>
+          </button>
+
+          <button class="situation-card" onclick="switchView('hungry')">
+            <span class="emoji">🍜</span>
+            <span class="title">2. I'm Hungry</span>
+            <span class="desc">Dining by Terminal · 24/7 Food · Halal &amp; Vegan</span>
+          </button>
+
+          <button class="situation-card" onclick="switchView('city')">
+            <span class="emoji">🚆</span>
+            <span class="title">3. Getting to the City</span>
+            <span class="desc">AREX Train · Limousine Bus · Taxi Comparison</span>
+          </button>
+
+          <button class="situation-card" onclick="alert('Go to: 4. I Need a Rest')">
+            <span class="emoji">🛋️</span>
+            <span class="title">4. I Need a Rest</span>
+            <span class="desc">Free Rest Zones · Lounges · Luggage Storage</span>
+          </button>
+
+          <button class="situation-card" onclick="alert('Go to: 5. Things to Do')">
+            <span class="emoji">🎭</span>
+            <span class="title">5. Things to Do</span>
+            <span class="desc">Exhibitions · Observatory · Free Transit Tours</span>
+          </button>
+
+          <button class="situation-card" onclick="alert('Go to: 6. Leaving Korea')">
+            <span class="emoji">🛫</span>
+            <span class="title">6. Leaving Korea</span>
+            <span class="desc">Departure Guide · Tax Refund · Last-Minute Gifts</span>
+          </button>
+        </div>
+
+        <button class="help-banner" onclick="alert('Go to: 7. Need Help? (FAQ · Lost & Found · Interpretation)')">
+          🆘 Need urgent assistance? → Go to 7. Need Help?
+        </button>
+      </div>
+
+      <!-- Home Section 2: Popular Quick Links -->
+      <div class="section-box">
+        <h2 class="section-title">Most Searched Right Now</h2>
+        <div class="quick-chips">
+          <button class="chip-btn" onclick="switchView('city')">🚆 Express Train to Seoul Station</button>
+          <button class="chip-btn" onclick="switchView('arrived')">📱 SIM Card &amp; Wi-Fi Pick-up</button>
+          <button class="chip-btn" onclick="switchView('hungry')">🌙 24-Hour Restaurants</button>
+          <button class="chip-btn" onclick="switchView('arrived')">💳 Buy &amp; Top Up Transit Card</button>
+        </div>
+      </div>
+
+      <!-- Home Section 3: First-Timer 3-Step Guide -->
+      <div class="section-box">
+        <h2 class="section-title">First Time Here? Follow This 3-Step Arrival Guide</h2>
+        <div class="steps-grid">
+          <div class="step-card">
+            <span class="step-badge">STEP 1</span>
+            <h3>Immigration &amp; Baggage</h3>
+            <p>Clear immigration, collect your checked bags, and exit into the 1F Arrival Hall.</p>
+            <button class="text-link" onclick="switchView('arrived')">See Arrival Steps →</button>
+          </div>
+          <div class="step-card">
+            <span class="step-badge">STEP 2</span>
+            <h3>SIM · Cash · Transit Card</h3>
+            <p>Get connected, exchange a small amount of KRW, and buy a T-money card on 1F.</p>
+            <button class="text-link" onclick="switchView('arrived')">Open First 1-Hour Checklist →</button>
+          </div>
+          <div class="step-card">
+            <span class="step-badge">STEP 3</span>
+            <h3>Head into the City</h3>
+            <p>Compare AREX trains, airport buses, and taxis based on your destination and luggage.</p>
+            <button class="text-link" onclick="switchView('city')">Compare Transport Options →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Home Section 4: Official Digital Services -->
+      <div class="official-grid">
+        <div class="official-card">
+          <div>
+            <h3>Official Incheon Airport Website</h3>
+            <p style="font-size:13px; color:var(--text-sub); margin-top:4px;">Check real-time flight status &amp; departure crowd levels</p>
+          </div>
+          <a href="https://www.airport.kr/ap_en/index.do" target="_blank" class="icon-btn">Visit Site ↗</a>
+        </div>
+        <div class="official-card">
+          <div>
+            <h3>Incheon Airport+ (ICN+) Official App</h3>
+            <p style="font-size:13px; color:var(--text-sub); margin-top:4px;">Indoor turn-by-turn navigation &amp; AR wayfinding</p>
+          </div>
+          <button class="icon-btn" onclick="openModal('mapModal')">View App Info</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 2: Checklist (1-3. First 1-Hour Checklist)
+         ========================================================= -->
+    <section id="view-arrived" class="view-section">
+      <div class="sub-layout">
+        <aside class="lnb">
+          <div class="lnb-title">1. I Just Arrived</div>
+          <ul class="lnb-list">
+            <li class="lnb-item">1-1. Arrival Process at a Glance</li>
+            <li class="lnb-item">1-2. Baggage Claim Guide</li>
+            <li class="lnb-item active">1-3. First 1-Hour Checklist</li>
+            <li class="lnb-item">1-4. Tourist Information Centers</li>
+          </ul>
+        </aside>
+
+        <div class="content-area">
+          <div class="page-header">
+            <h2>First 1-Hour Checklist After Arrival</h2>
+            <div class="page-meta">
+              Selected: <strong class="current-terminal-label">T1 (Terminal 1)</strong> | Location: 1F Arrival Hall
+            </div>
+            <div class="progress-wrap">
+              <div style="font-size:13px; font-weight:700;">Progress: <span id="checkCount">0</span> / 3 Completed</div>
+              <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="progressBar"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="check-card" id="card-check-1">
+            <input type="checkbox" onchange="updateChecklist(this, 'card-check-1')" />
+            <div class="check-body">
+              <h4>1. Pick Up SIM Card / eSIM / Pocket Wi-Fi</h4>
+              <ul>
+                <li>What to bring: Passport, reservation voucher (barcode/QR)</li>
+                <li><span class="current-terminal-label">T1</span> Exact Location &amp; Hours: <span class="null-slot">{{A}}</span></li>
+              </ul>
+              <button class="icon-btn" onclick="openModal('mapModal')">🗺️ View on Map</button>
+            </div>
+          </div>
+
+          <div class="check-card" id="card-check-2">
+            <input type="checkbox" onchange="updateChecklist(this, 'card-check-2')" />
+            <div class="check-body">
+              <h4>2. Exchange a Small Amount of Cash (KRW)</h4>
+              <ul>
+                <li>Recommended: 30,000–50,000 KRW (Cards work almost everywhere, but transit card top-ups require cash)</li>
+                <li><span class="current-terminal-label">T1</span> Currency Exchange &amp; Global ATM Locations: <span class="null-slot">{{B}}</span></li>
+              </ul>
+              <button class="icon-btn" onclick="openModal('mapModal')">🗺️ Find Nearest ATM / Exchange</button>
+            </div>
+          </div>
+
+          <div class="check-card" id="card-check-3">
+            <input type="checkbox" onchange="updateChecklist(this, 'card-check-3')" />
+            <div class="check-body">
+              <h4>3. Buy &amp; Top Up a Transit Card (T-money / Climate Card)</h4>
+              <ul>
+                <li>Where to buy: Convenience stores in 1F Arrival Hall (CU, GS25, 7-Eleven)</li>
+                <li>How to buy &amp; reload details: <span class="null-slot">{{C}}</span></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="cta-box">
+            <div>
+              <strong>All set with the essentials?</strong>
+              <p style="font-size:13px; color:var(--text-sub);">Compare transport options and head to your hotel in the city.</p>
+            </div>
+            <button class="primary-btn" onclick="switchView('city')">3-1. Compare Transport Options →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 3: Filter & Card List (2-1. Restaurants by Terminal)
+         ========================================================= -->
+    <section id="view-hungry" class="view-section">
+      <div class="sub-layout">
+        <aside class="lnb">
+          <div class="lnb-title">2. I'm Hungry</div>
+          <ul class="lnb-list">
+            <li class="lnb-item active">2-1. Restaurants by Terminal</li>
+            <li class="lnb-item">2-2. Open 24/7 &amp; Late Night</li>
+            <li class="lnb-item">2-3. First-Timer Korean Food</li>
+            <li class="lnb-item">2-4. Halal, Vegan &amp; Vegetarian</li>
+          </ul>
+        </aside>
+
+        <div class="content-area">
+          <div class="page-header">
+            <h2>Restaurants by Terminal</h2>
+            <div class="page-meta">Showing dining options in <strong class="current-terminal-label">T1 (Terminal 1)</strong>.</div>
+          </div>
+
+          <div class="filter-bar">
+            <div class="filter-row">
+              <span class="filter-label">Zone</span>
+              <button class="filter-pill active" onclick="filterRestaurants('area', 'ALL', this)">All</button>
+              <button class="filter-pill" onclick="filterRestaurants('area', 'Public Area', this)">Public Area (Before Security)</button>
+              <button class="filter-pill" onclick="filterRestaurants('area', 'Duty-Free Area', this)">Duty-Free Area (After Security)</button>
+            </div>
+            <div class="filter-row">
+              <span class="filter-label">Options</span>
+              <label style="font-size:13px; display:flex; align-items:center; gap:6px; cursor:pointer;">
+                <input type="checkbox" id="only24h" onchange="renderRestaurants()" /> Open 24 Hours Only
+              </label>
+            </div>
+          </div>
+
+          <div class="card-grid" id="restaurantGrid">
+            <!-- Rendered via JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 4: Comparison Table (3-1. Compare Transport Options)
+         ========================================================= -->
+    <section id="view-city" class="view-section">
+      <div class="sub-layout">
+        <aside class="lnb">
+          <div class="lnb-title">3. Getting to the City</div>
+          <ul class="lnb-list">
+            <li class="lnb-item active">3-1. Compare Transport Options</li>
+            <li class="lnb-item">3-2. Routes by Destination</li>
+            <li class="lnb-item">3-3. How to Buy a Transit Card</li>
+            <li class="lnb-item">3-4. Finding Boarding Gates</li>
+          </ul>
+        </aside>
+
+        <div class="content-area">
+          <div class="page-header">
+            <h2>Airport to City Transport Comparison</h2>
+            <div class="page-meta">From <strong class="current-terminal-label">T1 (Terminal 1)</strong> to Central Seoul (Seoul Station · Myeongdong · Hongdae)</div>
+          </div>
+
+          <div class="tip-banner">
+            💡 <strong>Booking Tip:</strong> Immigration and baggage claim take an average of <strong>1 to 2 hours</strong> after landing. Make sure to leave enough buffer time when booking train or bus tickets!
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Feature</th>
+                  <th>AREX Express Train</th>
+                  <th>AREX All-Stop Train</th>
+                  <th>Airport Limousine Bus</th>
+                  <th>Regular / International Taxi</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Travel Time</strong></td>
+                  <td id="arexExpressTime">~43 min (from T1)</td>
+                  <td id="arexAllStopTime">~59 min (from T1)</td>
+                  <td>~60–80 min</td>
+                  <td>~50–70 min</td>
+                </tr>
+                <tr>
+                  <td><strong>Adult Fare</strong></td>
+                  <td><span class="null-slot">{{K}}</span></td>
+                  <td><span class="null-slot">{{L}}</span></td>
+                  <td><span class="null-slot">{{M}}</span></td>
+                  <td><span class="null-slot">{{N}}</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Transit Card</strong></td>
+                  <td>No (Reserved seat ticket required)</td>
+                  <td>Yes (T-money accepted)</td>
+                  <td>Yes (T-money or ticket booth)</td>
+                  <td>Yes (Credit card / Cash)</td>
+                </tr>
+                <tr>
+                  <td><strong>Large Luggage</strong></td>
+                  <td>Yes (Dedicated luggage racks)</td>
+                  <td>Limited (Overhead rack / lap)</td>
+                  <td>Yes (Under-bus luggage hold)</td>
+                  <td>Yes (Trunk space)</td>
+                </tr>
+                <tr>
+                  <td><strong>Last Departure</strong></td>
+                  <td><span class="null-slot">{{O}}</span></td>
+                  <td><span class="null-slot">{{P}}</span></td>
+                  <td>Varies by route (Night buses available)</td>
+                  <td>24/7 (Late-night surcharge applies)</td>
+                </tr>
+                <tr>
+                  <td><strong>Best For</strong></td>
+                  <td>Non-stop to Seoul Station, fastest option</td>
+                  <td>Direct to Hongik Univ., budget travelers</td>
+                  <td>Direct drop-off near hotels, heavy luggage</td>
+                  <td>Groups of 3–4, late-night arrivals</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="official-grid">
+            <div class="official-card">
+              <div>
+                <h4>Find Route by Destination</h4>
+                <p style="font-size:13px; color:var(--text-sub);">Myeongdong, Hongdae, Gangnam, Incheon &amp; more</p>
+              </div>
+              <button class="icon-btn" onclick="alert('Go to: 3-2. Routes by Destination')">See Routes →</button>
+            </div>
+            <div class="official-card">
+              <div>
+                <h4>Locate Boarding Platforms</h4>
+                <p style="font-size:13px; color:var(--text-sub);"><span class="current-terminal-label">T1</span> Ticket booths &amp; platform floors</p>
+              </div>
+              <button class="icon-btn" onclick="openModal('mapModal')">Platform Map →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 0. Footer -->
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <strong>ICN First-Timer Guide</strong> | Airport Help Desk: +82-1577-2600
+      </div>
+      <div style="display:flex; gap:12px;">
+        <a href="https://www.airport.kr/ap_en/index.do" target="_blank">Official Airport Website ↗</a>
+        <button style="color:#38bdf8; font-weight:700;" onclick="alert('Open feedback modal: Was this page helpful?')">Leave Feedback ("Was this helpful?")</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Search Modal -->
+  <div class="modal-backdrop" id="searchModal" onclick="closeModalOnBackdrop(event, 'searchModal')">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>🔍 Quick Facility &amp; Keyword Search</h3>
+        <button onclick="closeModal('searchModal')">✕</button>
+      </div>
+      <input type="text" class="search-input" placeholder='Try "toilet", "ATM", "SIM", "bus"...' onkeyup="handleSearch(this.value)" />
+      <div id="searchResult" style="font-size:13px; color:var(--text-sub);">
+        Popular keywords: <strong>SIM</strong>, <strong>T-money</strong>, <strong>24h Food</strong>, <strong>AREX</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- Map Modal -->
+  <div class="modal-backdrop" id="mapModal" onclick="closeModalOnBackdrop(event, 'mapModal')">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>🗺️ Terminal Floor Map (<span class="current-terminal-label">T1</span>)</h3>
+        <button onclick="closeModal('mapModal')">✕</button>
+      </div>
+      <div style="background:var(--bg); padding:40px 20px; text-align:center; border-radius:8px; margin-bottom:14px;">
+        <p style="font-size:14px; margin-bottom:8px;">Indoor Map Embed or Floor Guide Image Area</p>
+        <span class="null-slot">{{MAP_EMBED_URL}}</span>
+      </div>
+      <a href="https://www.airport.kr/geomap/ap_en/view.do" target="_blank" class="primary-btn" style="display:block; text-align:center;">
+        Open Official Incheon Airport Map in New Tab ↗
+      </a>
+    </div>
+  </div>
+
+  <script>
+    let currentTerminal = 'T1';
+    let currentAreaFilter = 'ALL';
+
+    const restaurants = [
+      {
+        terminal: 'T1',
+        area: 'Public Area',
+        floor: '4F',
+        category: 'Korean',
+        name: '{{D}}',
+        hours: '{{E}}',
+        menu: '{{F}}',
+        is24h: false
+      },
+      {
+        terminal: 'T1',
+        area: 'Public Area',
+        floor: '1F',
+        category: 'Fast Food',
+        name: '{{G}}',
+        hours: 'Open 24 Hours 🌙',
+        menu: '{{H}}',
+        is24h: true
+      },
+      {
+        terminal: 'T2',
+        area: 'Public Area',
+        floor: 'B1',
+        category: 'Korean',
+        name: '{{I}}',
+        hours: 'Open 24 Hours 🌙',
+        menu: '{{J}}',
+        is24h: true
+      },
+      {
+        terminal: 'T2',
+        area: 'Duty-Free Area',
+        floor: '3F',
+        category: 'Cafe / Bakery',
+        name: '{{Q}}',
+        hours: '{{R}}',
+        menu: '{{S}}',
+        is24h: false
+      }
+    ];
+
+    function switchView(viewName) {
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      document.getElementById('view-' + viewName).classList.add('active');
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === viewName);
+      });
+
+      document.getElementById('navMenu').classList.remove('open');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('navMenu').classList.toggle('open');
+    }
+
+    function setTerminal(terminal) {
+      currentTerminal = terminal;
+      document.querySelectorAll('.terminal-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.terminal === terminal);
+      });
+
+      const labelText = terminal === 'T1' ? 'T1 (Terminal 1)' : 'T2 (Terminal 2)';
+      document.querySelectorAll('.current-terminal-label').forEach(el => {
+        el.textContent = labelText;
+      });
+
+      document.getElementById('arexExpressTime').textContent = terminal === 'T1' ? '~43 min (from T1)' : '~51 min (from T2)';
+      document.getElementById('arexAllStopTime').textContent = terminal === 'T1' ? '~59 min (from T1)' : '~66 min (from T2)';
+
+      renderRestaurants();
+    }
+
+    function updateChecklist(checkbox, cardId) {
+      const card = document.getElementById(cardId);
+      card.classList.toggle('done', checkbox.checked);
+
+      const total = 3;
+      const checked = document.querySelectorAll('#view-arrived input[type="checkbox"]:checked').length;
+      document.getElementById('checkCount').textContent = checked;
+      document.getElementById('progressBar').style.width = ((checked / total) * 100) + '%';
+    }
+
+    function filterRestaurants(type, value, btnEl) {
+      if (type === 'area') {
+        currentAreaFilter = value;
+        btnEl.parentElement.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+        btnEl.classList.add('active');
+      }
+      renderRestaurants();
+    }
+
+    function renderRestaurants() {
+      const grid = document.getElementById('restaurantGrid');
+      const only24h = document.getElementById('only24h').checked;
+
+      const filtered = restaurants.filter(r => {
+        if (r.terminal !== currentTerminal) return false;
+        if (currentAreaFilter !== 'ALL' && r.area !== currentAreaFilter) return false;
+        if (only24h && !r.is24h) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<p style="color:var(--text-sub); font-size:14px;">No restaurants match your filter criteria.</p>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(r => `
+        <div class="store-card">
+          <div class="store-thumb">[Photo: <span class="null-slot">{{IMG}}</span>]</div>
+          <div class="store-body">
+            <div class="badges">
+              <span class="badge">${r.terminal}</span>
+              <span class="badge">${r.area}</span>
+              <span class="badge">${r.floor}</span>
+              <span class="badge">${r.category}</span>
+            </div>
+            <h4><span class="null-slot">${r.name}</span></h4>
+            <div class="store-info">• Hours: <span class="null-slot">${r.hours}</span></div>
+            <div class="store-info">• Signature Dish: <span class="null-slot">${r.menu}</span></div>
+            <div class="store-actions">
+              <button class="icon-btn" onclick="openModal('mapModal')">🗺️ Location</button>
+              <button class="icon-btn" onclick="alert('Open restaurant detail modal')">Details ›</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function closeModalOnBackdrop(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    function handleSearch(keyword) {
+      const res = document.getElementById('searchResult');
+      if (!keyword.trim()) {
+        res.innerHTML = 'Popular keywords: <strong>SIM</strong>, <strong>T-money</strong>, <strong>24h Food</strong>, <strong>AREX</strong>';
+        return;
+      }
+      res.innerHTML = `Search results for "<strong>${keyword}</strong>": <span class="null-slot">{{SEARCH_DATA}}</span>`;
+    }
+
+    renderRestaurants();
+  </script>
+</body>
+</html>
